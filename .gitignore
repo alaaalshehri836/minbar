@@ -1,0 +1,16 @@
+# ملفات النظام والمحررات
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# أسرار وبيئة
+.env
+.env.*
+
+# Vercel والحزم
+.vercel/
+node_modules/
+
+# أرشيفات
+*.zip
