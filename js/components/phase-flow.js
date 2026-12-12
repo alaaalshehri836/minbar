@@ -1,4 +1,6 @@
-/* مسار المراحل: لكل مرحلة مؤقت مستقل، مع شريط مراحل وأزرار تنقل.
+/* مسار المراحل: لكل مرحلة مؤقت مستقل، مع شريط مراحل وأزرار السابق/التالي.
+   التنقل حر ومستقل عن المؤقت: لا يشترط انتهاء الوقت ولا ينتقل تلقائياً عند انتهائه.
+   عند الانتقال يُعاد ضبط مؤقت المرحلة المغادرة ومؤقت المرحلة الجديدة (دون تشغيل).
    فقرة بمرحلة واحدة تظهر دون شريط المراحل. */
 Minbar.components.phaseFlow = function (segment) {
   var el = Minbar.core.el;
@@ -31,14 +33,16 @@ Minbar.components.phaseFlow = function (segment) {
 
   function goTo(i) {
     if (i < 0 || i >= phases.length) return;
-    /* إيقاف مؤقت المرحلة المغادرة مؤقتاً حتى لا يعمل وهو مخفي */
-    if (i !== current) phases[current].timer.pause();
+    if (i !== current) {
+      /* إيقاف مؤقت المرحلة المغادرة وتجهيز مؤقت المرحلة الجديدة بوقتها الكامل، دون تشغيل */
+      phases[current].timer.reset();
+      phases[i].timer.reset();
+    }
     current = i;
     phases.forEach(function (p, idx) {
       p.panel.hidden = idx !== i;
       var step = steps[idx].firstChild;
       step.classList.toggle('is-current', idx === i);
-      step.classList.toggle('is-done', idx < i);
       if (idx === i) step.setAttribute('aria-current', 'step'); else step.removeAttribute('aria-current');
     });
     title.textContent = 'المرحلة ' + (i + 1) + ' من ' + phases.length;

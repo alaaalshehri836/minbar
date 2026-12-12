@@ -75,9 +75,67 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
     /* مستقل لكل مرحلة + إيقاف عند المغادرة */
     await p.goto(BASE + '#/segment/2'); await main().click(); await p.clock.runFor(3000);
     await p.click('[data-action=next-phase]'); ok(await digits() === '1:00', 'phase 2 own timer');
-    await p.click('[data-action=prev-phase]'); ok(await digits() === '0:17' && await vis('.timer__status').textContent() === 'متوقف مؤقتاً', 'phase paused on leave');
+    await p.click('[data-action=prev-phase]'); ok(await digits() === '0:20' && await vis('.timer__status').textContent() === 'جاهز', 'phase timer reset on re-entry');
     /* لوحة المفاتيح */
     await main().focus(); await p.keyboard.press('Enter'); ok(await main().textContent() === 'إيقاف مؤقت', 'keyboard activates');
+  }
+
+  /* ===== 2ب. التنقل الحر بين المراحل (مستقل عن المؤقت) ===== */
+  {
+    const p = await page(); await p.clock.install();
+    const vis = s => p.locator(s).filter({ visible: true });
+    const digits = () => vis('.timer__digits').first().textContent();
+    const status = () => vis('.timer__status').first().textContent();
+    const current = () => p.locator('.phases__step.is-current').innerText();
+    const next = () => p.click('[data-action=next-phase]');
+    const prev = () => p.click('[data-action=prev-phase]');
+    const step = i => p.click('.phases__step >> nth=' + i);
+
+    /* أقنعني! */
+    await p.goto(BASE + '#/segment/2');
+    ok(await p.locator('.phases__step').count() === 2 && await p.locator('[data-action=prev-phase]').isDisabled(), 'convince: 2 phases, prev disabled at start');
+    await vis('[data-action=toggle]').click(); await p.clock.runFor(4000);
+    await next(); ok((await current()).includes('الإقناع') && await digits() === '1:00' && await status() === 'جاهز', 'convince: next before time ends, new timer ready (not running)');
+    await p.clock.runFor(3000); ok(await digits() === '1:00', 'convince: new phase timer does not auto-start');
+    await prev(); ok((await current()).includes('التحضير') && await digits() === '0:20' && await status() === 'جاهز', 'convince: back to prep without stopping, timer reset');
+    await vis('[data-action=toggle]').click(); await p.clock.runFor(25000);
+    ok(await status() === 'انتهى الوقت' && (await current()).includes('التحضير'), 'convince: no auto-advance when time ends');
+    await next(); ok((await current()).includes('الإقناع') && await digits() === '1:00', 'convince: next after time ended');
+    await vis('[data-action=toggle]').click(); await p.clock.runFor(2000);
+    ok(await digits() === '0:58' && await status() === 'جارٍ', 'convince: speech timer starts manually');
+    await vis('[data-action=toggle]').click(); await p.clock.runFor(2000); ok(await digits() === '0:58' && await status() === 'متوقف مؤقتاً', 'convince: speech timer pauses');
+    await p.clock.runFor(70000); ok((await current()).includes('الإقناع'), 'convince: stays on phase');
+
+    /* مع أو ضد؟ */
+    await p.goto(BASE + '#/segment/3');
+    const labels = await p.locator('.phases__step').allInnerTexts();
+    ok(labels.length === 5 && labels[0].includes('التحضير') && labels[1].includes('المتحدثة الأولى (مع)') && labels[2].includes('المتحدثة الثانية (ضد)') && labels[3].includes('رد المتحدثة الأولى (مع)') && labels[4].includes('رد المتحدثة الثانية (ضد)'), 'debate: all 5 phases listed in order');
+    await vis('[data-action=toggle]').click(); await p.clock.runFor(5000);
+    await step(4); ok((await current()).includes('رد المتحدثة الثانية') && await digits() === '0:30' && await status() === 'جاهز', 'debate: skip directly to phase 5');
+    ok(await p.locator('[data-action=next-phase]').isDisabled() && !(await p.locator('[data-action=prev-phase]').isDisabled()), 'debate: next disabled on last');
+    await step(1); ok((await current()).includes('المتحدثة الأولى') && await digits() === '0:45', 'debate: jump back to phase 2');
+    ok(await p.locator('.phases__step.is-current').count() === 1 && await p.locator('.phases__step[aria-current=step]').count() === 1, 'debate: single current indicator');
+    await vis('[data-action=toggle]').click(); await p.clock.runFor(50000);
+    ok(await status() === 'انتهى الوقت' && (await current()).includes('المتحدثة الأولى'), 'debate: no auto-advance after end');
+    await next(); ok((await current()).includes('المتحدثة الثانية') && await digits() === '0:45' && await status() === 'جاهز', 'debate: next after end');
+    await vis('[data-action=toggle]').click(); await p.clock.runFor(10000); await prev();
+    ok((await current()).includes('المتحدثة الأولى') && await digits() === '0:45' && await status() === 'جاهز', 'debate: prev while running, old timer stopped & new reset');
+    await p.clock.runFor(10000); await step(2); ok(await digits() === '0:45', 'debate: left timer did not keep running');
+    const seq = []; await step(0);
+    for (let i = 0; i < 5; i++) { await vis('[data-action=toggle]').click(); await p.clock.runFor(1000); seq.push(await digits()); await vis('[data-action=toggle]').click(); if (i < 4) await next(); }
+    ok(seq.join() === '0:29,0:44,0:44,0:29,0:29', 'debate: start/pause each phase ' + seq);
+    for (let i = 4; i > 0; i--) await prev();
+    ok((await current()).includes('التحضير'), 'debate: prev back to start');
+    /* الأوقات المعدّلة تُطبَّق عند الدخول للمرحلة */
+    await p.click('.settings .panel__summary'); await p.fill('input[data-phase=rebuttal1]', '40'); await p.click('[data-action=save-durations]');
+    await step(3); ok(await digits() === '0:40', 'debate: edited duration applies on entry');
+    await p.click('[data-action=default-durations]');
+    /* أزرار التنقل في ملء الشاشة */
+    await p.click('[data-action=fullscreen]');
+    ok(await p.waitForFunction(() => document.documentElement.classList.contains('is-fullscreen'), null, { timeout: 3000 }).then(() => true, () => false), 'fullscreen on');
+    ok(await p.locator('[data-action=next-phase]').isVisible() && await p.locator('[data-action=prev-phase]').isVisible() && await p.locator('.phases__steps').isVisible(), 'fullscreen: nav buttons & phases visible');
+    await prev(); ok((await current()).includes('المتحدثة الثانية'), 'fullscreen: prev works');
+    await p.click('[data-action=fullscreen]');
   }
 
   /* ===== 3. دقة المؤقت في الزمن الحقيقي ===== */
@@ -155,7 +213,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
         /* كل عناصر التحكم الأساسية تظهر في شاشة واحدة دون تمرير */
         for (const s of [1, 2, 3]) {
           await p.goto(BASE + '#/segment/' + s); await p.click('[data-action=next]'); await p.click('[data-action=reveal]');
-          const bottom = await p.evaluate(() => Math.max(...[...document.querySelectorAll('.timer__digits, [data-action=toggle], .phases__steps, .challenge__body')]
+          const bottom = await p.evaluate(() => Math.max(...[...document.querySelectorAll('.timer__digits, [data-action=toggle], .phases__steps, .phases__nav, .challenge__body')]
             .filter(e => e.offsetParent).map(e => e.getBoundingClientRect().bottom + scrollY)));
           ok(bottom <= h, `fits one screen ${w}x${h} segment ${s} (${Math.round(bottom)})`);
         }

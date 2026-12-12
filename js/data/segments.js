@@ -59,8 +59,8 @@ Minbar.data.segments = [
       { key: 'prep',      label: 'التحضير',                seconds: 30 },
       { key: 'speaker1',  label: 'المتحدثة الأولى (مع)',   seconds: 45 },
       { key: 'speaker2',  label: 'المتحدثة الثانية (ضد)',  seconds: 45 },
-      { key: 'rebuttal1', label: 'رد المتحدثة الأولى',     seconds: 30 },
-      { key: 'rebuttal2', label: 'رد المتحدثة الثانية',    seconds: 30 }
+      { key: 'rebuttal1', label: 'رد المتحدثة الأولى (مع)', seconds: 30 },
+      { key: 'rebuttal2', label: 'رد المتحدثة الثانية (ضد)', seconds: 30 }
     ]
   }
 ];
