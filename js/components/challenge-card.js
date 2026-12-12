@@ -31,7 +31,7 @@ Minbar.components.challengeCard = function (deck, segment, mode, onRestart) {
     var parts = [];
     if (card.tag) parts.push(el('span', { class: 'challenge__tag', text: card.tag }));
     parts.push(card.text
-      ? el('p', { class: 'challenge__text', text: card.text })
+      ? el('p', { class: 'challenge__text' + (card.text.length > 28 ? ' challenge__text--long' : ''), text: card.text })
       : el('p', { class: 'challenge__text challenge__text--note', text: mode.topicNote || '' }));
 
     if (segment.sides) {

@@ -84,6 +84,7 @@
 .is-fullscreen .challenge { gap: 1.2vh; }
 .is-fullscreen .challenge__body { min-height: 0; padding: 1.5vh var(--space-2); }
 .is-fullscreen .challenge__text { font-size: clamp(2rem, min(5.5vw, 7.5vh), 4.8rem); }
+.is-fullscreen .challenge__text--long { font-size: clamp(1.7rem, min(4.2vw, 6vh), 4rem); }
 .is-fullscreen .challenge__words, .is-fullscreen .challenge__sides { margin-block-start: 1vh; }
 .is-fullscreen .challenge__words { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 .is-fullscreen .challenge__items li { font-size: clamp(1.4rem, min(3.2vw, 4.4vh), 2.8rem); }

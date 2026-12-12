@@ -15,10 +15,11 @@
       ]
     }
   ],
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/:first((?!css$|js$|fonts$)[^/.]+)/:rest*",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }

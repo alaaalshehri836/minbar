@@ -34,8 +34,9 @@
 - GitHub: https://github.com/alaaalshehri836/minbar (الفرع `main`، دفع عادي دون Force Push).
 - Vercel: مشروع `minbar` مربوط بالمستودع؛ كل دفع إلى `main` يُنشر للإنتاج تلقائياً.
 - الرابط العام: https://minbar-virid.vercel.app (الرابط `minbar-alaaalshehri836.vercel.app` محمي بتسجيل دخول Vercel).
-- `vercel.json`: موقع ثابت بلا بناء (`framework: null`، `outputDirectory: .`)، تخزين مؤقت طويل للخطوط، وإعادة توجيه أي مسار غير موجود إلى `index.html`.
+- `vercel.json`: موقع ثابت بلا بناء (`framework: null`، `outputDirectory: .`)، تخزين مؤقت طويل للخطوط، وتحويل (redirect) أي مسار داخلي غير موجود إلى `/` حتى تعمل الملفات النسبية.
 - `.vercelignore` يستبعد `tests/` و`PROJECT_STATUS.md` من النشر؛ `.gitignore` يستبعد الأسرار والأرشيفات.
+- نصوص البطاقات الطويلة (أكثر من 28 حرفاً) تُصغَّر في ملء الشاشة لتبقى كل عناصر التحكم في شاشة واحدة حتى 1024×768 (مُختبر على كل البطاقات).
 - `tests/e2e.js` يدعم `BASE_URL` لاختبار الموقع المنشور، مع اختبارات أجهزة (جوال/آيباد/لابتوب) وتحديث الصفحات.
 
 ## إصلاحات المرحلة 5

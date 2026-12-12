@@ -149,8 +149,8 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
         ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `no h-overflow ${w}x${h} ${r}`);
       }
       if (w >= 1024) {
-        await p.goto(BASE + '#/segment/1'); await p.click('[data-action=fullscreen]'); await p.waitForTimeout(250);
-        ok(await p.evaluate(() => document.documentElement.classList.contains('is-fullscreen')), `fullscreen ${w}x${h}`);
+        await p.goto(BASE + '#/segment/1'); await p.click('[data-action=fullscreen]');
+        ok(await p.waitForFunction(() => document.documentElement.classList.contains('is-fullscreen'), null, { timeout: 3000 }).then(() => true, () => false), `fullscreen ${w}x${h}`);
         ok(await p.locator('.settings').isHidden() && await p.locator('.site-footer').isHidden(), 'fullscreen hides extras');
         /* كل عناصر التحكم الأساسية تظهر في شاشة واحدة دون تمرير */
         for (const s of [1, 2, 3]) {
@@ -161,8 +161,8 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
         }
         await p.goto(BASE + '#/segment/1');
         if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `final-${w}x${h}.png`) });
-        await p.click('[data-action=fullscreen]'); await p.waitForTimeout(250);
-        ok(!(await p.evaluate(() => document.documentElement.classList.contains('is-fullscreen'))), 'fullscreen exit');
+        await p.click('[data-action=fullscreen]');
+        ok(await p.waitForFunction(() => !document.documentElement.classList.contains('is-fullscreen'), null, { timeout: 3000 }).then(() => true, () => false), 'fullscreen exit');
       }
     }
   }
