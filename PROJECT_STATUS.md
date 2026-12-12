@@ -30,6 +30,14 @@
 - `router.onLeave` لتنظيف المؤقتات عند مغادرة الصفحة.
 - ملء الشاشة: صنف `is-fullscreen` على الجذر يكبّر المؤقت والبطاقة والكلمات ويخفي التذييل والوصف واللوحات القابلة للطي.
 
+## المرحلة 6: الرفع والنشر
+- GitHub: https://github.com/alaaalshehri836/minbar (الفرع `main`، دفع عادي دون Force Push).
+- Vercel: مشروع `minbar` مربوط بالمستودع؛ كل دفع إلى `main` يُنشر للإنتاج تلقائياً.
+- الرابط العام: https://minbar-virid.vercel.app (الرابط `minbar-alaaalshehri836.vercel.app` محمي بتسجيل دخول Vercel).
+- `vercel.json`: موقع ثابت بلا بناء (`framework: null`، `outputDirectory: .`)، تخزين مؤقت طويل للخطوط، وإعادة توجيه أي مسار غير موجود إلى `index.html`.
+- `.vercelignore` يستبعد `tests/` و`PROJECT_STATUS.md` من النشر؛ `.gitignore` يستبعد الأسرار والأرشيفات.
+- `tests/e2e.js` يدعم `BASE_URL` لاختبار الموقع المنشور، مع اختبارات أجهزة (جوال/آيباد/لابتوب) وتحديث الصفحات.
+
 ## إصلاحات المرحلة 5
 - ملء الشاشة: أحجام مرتبطة بارتفاع الشاشة، وإخفاء مبدّل الأوضاع وأزرار المراحل السابقة/التالية وعنوان المرحلة (شريط المراحل المرقّم يكفي للتنقل) — كل عناصر التحكم تظهر دون تمرير على 1024×768 و1280×720 و1366×768 و1920×1080.
 - علامة الطرح (−) كانت خارج نطاق الخطوط المحلية → أُضيفت U+2212 إلى نطاق الخط اللاتيني.
@@ -39,7 +47,7 @@
 - `README.md` بتعليمات التشغيل والعرض، و`tests/e2e.js` اختبار شامل قابل لإعادة التشغيل.
 
 ## الملفات
-- `index.html` · `favicon.svg` · `README.md` · `tests/e2e.js`
+- `index.html` · `favicon.svg` · `README.md` · `tests/e2e.js` · `vercel.json` · `.vercelignore` · `.gitignore`
 - `css/controls.css` (عناصر التفاعل) · `css/fonts.css` · `css/base.css` (متغيرات وإعادة ضبط) · `css/layout.css` (تخطيط) · `css/identity.css` (الهوية) · `css/motion.css` (الحركة)
 - `fonts/` (6 ملفات woff2)
 - `js/core/`: namespace.js, dom.js (`el`, `mount`), router.js, transition.js, emitter.js, timer.js, deck.js, settings.js

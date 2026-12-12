@@ -1,12 +1,14 @@
 /* اختبار شامل لموقع «المنبر» — يتطلب Playwright مع Chromium.
-   التشغيل: node tests/e2e.js  (اختياري: مسار لحفظ اللقطات كمعامل أول) */
+   التشغيل محلياً: node tests/e2e.js  (اختياري: مسار لحفظ اللقطات كمعامل أول)
+   على الموقع المنشور: BASE_URL=https://minbar-virid.vercel.app node tests/e2e.js */
 const { chromium } = require('playwright');
 const path = require('path');
 const http = require('http');
 const fs = require('fs');
 
 const ROOT = path.resolve(__dirname, '..');
-const BASE = 'file://' + ROOT + '/index.html';
+const LIVE = process.env.BASE_URL ? process.env.BASE_URL.replace(/\/$/, '') : null;
+const BASE = LIVE ? LIVE + '/' : 'file://' + ROOT + '/index.html';
 const SHOTS = process.argv[2] || null;
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); } };
@@ -17,7 +19,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
   const watch = (p) => {
     p.on('pageerror', e => errs.push(e.message));
     p.on('console', m => m.type() === 'error' && errs.push(m.text()));
-    p.on('request', r => { if (!/^(file|data|blob):/.test(r.url()) && !r.url().startsWith('http://127.0.0.1')) errs.push('external request ' + r.url()); });
+    p.on('request', r => { if (!/^(file|data|blob):/.test(r.url()) && !r.url().startsWith('http://127.0.0.1') && !(LIVE && r.url().startsWith(LIVE))) errs.push('external request ' + r.url()); });
     p.on('dialog', d => d.accept());
   };
   const page = async (opts = {}) => { const c = await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', ...opts }); const p = await c.newPage(); watch(p); return p; };
@@ -165,8 +167,8 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
     }
   }
 
-  /* ===== 6. التشغيل عبر خادم ويب ===== */
-  {
+  /* ===== 6. التشغيل عبر خادم ويب (محلياً فقط) ===== */
+  if (!LIVE) {
     const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
     const miss = [];
     const srv = http.createServer((req, res) => {
@@ -180,6 +182,30 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
     ok(miss.length === 0, 'http: no 404 ' + miss.join());
     ok(await p.evaluate(async () => { await document.fonts.ready; return document.fonts.check('700 20px "Reem Kufi"') && document.fonts.check('20px Tajawal'); }), 'fonts loaded');
     srv.close();
+  }
+
+  /* ===== 7. أجهزة حقيقية: جوال وآيباد ولابتوب ===== */
+  for (const name of ['iPhone 13', 'iPad (gen 7)', 'iPad (gen 7) landscape', 'Desktop Chrome']) {
+    const dev = require('playwright').devices[name];
+    const p = await page({ ...dev, reducedMotion: 'reduce' });
+    for (const s of [1, 2, 3]) {
+      await p.goto(BASE + '#/segment/' + s); await p.click('[data-action=next]'); await p.click('[data-action=reveal]');
+      await p.click('[data-action=toggle]');
+      ok(await p.locator('.challenge__text').isVisible() && !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${name} segment ${s}`);
+      if (SHOTS && s === 1) await p.screenshot({ path: path.join(SHOTS, `device-${name.replace(/\W+/g, '-')}.png`), fullPage: false });
+    }
+  }
+
+  /* ===== 8. تحديث الصفحات الداخلية ===== */
+  {
+    const p = await page();
+    for (const h of ['#/segments', '#/segment/1', '#/segment/2', '#/segment/3']) {
+      await p.goto(BASE + h); const before = await p.textContent('h1'); await p.reload();
+      ok(await p.textContent('h1') === before, 'reload keeps page ' + h);
+    }
+    if (LIVE) for (const u of ['/segment/2', '/segments', '/any/deep/path']) {
+      const r = await p.goto(LIVE + u); ok(r.status() === 200 && await p.textContent('h1') === 'المنبر', 'deep path served ' + u);
+    }
   }
 
   ok(errs.length === 0, 'no console errors / external requests: ' + errs.join(' | '));

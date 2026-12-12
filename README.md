@@ -2,6 +2,9 @@
 
 موقع عرض لفقرات «المنبر» الثلاث: **ممنوع تقولها** · **أقنعني!** · **مع أو ضد؟**
 
+## الرابط العام
+https://minbar-virid.vercel.app
+
 ## التشغيل
 - افتح الملف `index.html` مباشرة في المتصفح (يُفضَّل Chrome أو Edge). لا يحتاج إلى خادم ولا إلى إنترنت.
 - انسخ المجلد كاملاً عند نقله إلى جهاز العرض (يشمل `css` و`js` و`fonts`).
@@ -29,4 +32,8 @@
 يتطلب Node.js وPlaywright مع Chromium:
 ```bash
 node tests/e2e.js
+```
+على الموقع المنشور:
+```bash
+BASE_URL=https://minbar-virid.vercel.app node tests/e2e.js
 ```
