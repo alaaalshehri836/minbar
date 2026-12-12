@@ -17,7 +17,7 @@
   ],
   "redirects": [
     {
-      "source": "/:first((?!css$|js$|fonts$)[^/.]+)/:rest*",
+      "source": "/:first((?!(?:css|js|fonts)(?:/|$))[^/.]+)/:rest*",
       "destination": "/",
       "permanent": false
     }
